@@ -1,19 +1,70 @@
 # JL Fragrances
 
-Tienda responsive de perfumes con catálogo compartido, panel privado, conversión WebP y compras por WhatsApp (+593 99 325 9309).
+Tienda adaptable con React + Vite + TypeScript, Tailwind CSS 4, Radix UI (componentes estilo shadcn/ui), Lucide y Framer Motion. El catálogo de producción conserva Netlify Functions y Netlify Blobs, el panel administrativo y pedidos al WhatsApp +593 99 325 9309.
 
-## Publicar
-1. En Netlify, importar el repositorio `AVJZ30/JL-Fragrances`. El archivo netlify.toml configura public y las funciones automáticamente.
-2. En la configuración del sitio, crear la variable de entorno **ADMIN_PASSWORD** con una contraseña única de al menos 12 caracteres; debe estar disponible para Functions. No colocarla en el repositorio.
-3. Desplegar (o redesplegar si se cambió la variable). Abrir `/admin/` e ingresar con la contraseña. El catálogo está vacío hasta agregar productos.
-4. Las imágenes y los productos se almacenan en Netlify Blobs (sin base de datos externa). Revisar límites y consumo del plan de Netlify.
+## Desarrollo local
 
-El cliente no necesita registro. El carrito calcula el subtotal y abre WhatsApp; no realiza pagos ni confirma inventario o envío automáticamente. No hay productos, precios ni stock de ejemplo.
+Requisitos: Node.js 22.12 o superior y npm.
 
-## Uso del administrador
-Crear, editar o eliminar productos, indicar nombre, referencia, público, línea (genéricos de 35, 50 o 100 ml o fragancias de inspiración 1:1), tamaño, descripción, precio y promoción opcional. Cada presentación se registra como producto independiente. Los productos anteriores sin línea se mantienen visibles en Todos hasta clasificarlos en el panel. Las fragancias de inspiración no deben presentarse como originales. El precio de oferta debe ser inferior al normal. Las imágenes se reducen a 1400 px y se codifican como WebP. Se aceptan los formatos que pueda decodificar el navegador o Sharp; HEIC y formatos especiales pueden requerir conversión previa. Los archivos no decodificables en el navegador deben pesar menos de 3 MB para intentar conversión en el servidor. Las imágenes animadas se guardan como fotograma estático.
+```sh
+npm install
+npm run dev
+```
 
-## Desarrollo
-`npm install`, `npm test`, `npm run dev` (Netlify CLI). Establecer ADMIN_PASSWORD en el entorno local. La publicación estática sin Functions no permite administrar ni consultar el catálogo.
+Abre la URL mostrada por Vite (normalmente http://localhost:5173). La vista local utiliza doce perfumes ficticios de `src/data/products.ts`. Todos los productos, precios, ratings y testimonios de demostración se identifican como ficticios; el checkout de demo no realiza pedidos reales. Las fotografías ilustrativas están optimizadas en WebP y existe una foto de Unsplash de respaldo, además de la fotografía editorial generada.
 
-El administrador usa un token firmado de 8 horas, guardado en sessionStorage, y verificación del lado servidor. Existe un límite de intentos por IP y ventana temporal de 15 minutos (mejor esfuerzo, no un control distribuido atómico). Se recomienda mantenimiento y revisar seguridad antes de operación comercial a gran escala.
+```sh
+npm run build
+npm run preview
+npm test
+```
+
+En modo preview o en producción, añade `?demo=1` a la URL para ver la demostración. La ruta normal muestra únicamente el catálogo real. Los datos reales y de demostración tienen carritos separados.
+
+## Publicación en Netlify
+
+1. Importa `AVJZ30/JL-Fragrances` a Netlify (o redespliega si ya lo importaste). `netlify.toml` ejecuta `npm run build` y publica `dist`.
+2. Crea la variable de entorno **ADMIN_PASSWORD** en Netlify con una contraseña única de al menos 12 caracteres y acceso a Functions. No la subas a GitHub.
+3. Abre `/admin/` para crear, editar o eliminar productos. Los datos anteriores conservan sus IDs y precios. Los nuevos campos para familia olfativa y notas de salida, corazón y fondo son opcionales. En productos anteriores, clasifícalos al editarlos para que aparezcan en los filtros.
+4. Netlify Blobs mantiene el catálogo compartido. Revisa los límites del plan antes de publicar.
+
+Para probar la integración de Functions localmente, configura ADMIN_PASSWORD y ejecuta `npm run netlify`; abre la tienda con `?live=1`. El modo Vite sin funciones solo ofrece demostración.
+
+### Administrador y ventas
+- Genéricos: 35, 50 y 100 ml; inspiración 1:1: presentación libre.
+- Registra cada presentación con su propio precio; el frontend agrupa por nombre, marca, público y línea. Si las presentaciones tienen nombres distintos, aparecerán como productos separados.
+- La imagen se convierte a WebP de hasta 1400 px. Los formatos no soportados por navegador/Sharp (p. ej., algunas variantes HEIC) pueden requerir una conversión previa.
+- La tienda no anuncia perfumes originales, envío/muestras gratis, reseñas, cifras ni descuentos no comprobados. Los testimonios, valoraciones y descuento ilustrativos son solo demo. El formulario real de novedades abre WhatsApp para solicitar información; no gestiona una base de suscriptores ni hace envíos masivos.
+- El checkout real abre WhatsApp; precio, inventario, entrega y pago deben confirmarse con el comercio.
+- El panel utiliza autenticación en servidor, sesiones firmadas de ocho horas y limitación de intentos (mejor esfuerzo). Los productos y fotos no se guardan en el navegador.
+
+## Estructura
+
+```text
+src/
+  App.tsx
+  main.tsx
+  styles.css
+  components/
+    ui.tsx
+    cart.tsx
+    catalog.tsx
+    sections.tsx
+  data/products.ts
+public/
+  admin/index.html
+  assets/
+    admin.js
+    admin.css
+    style.css
+    hero.webp
+    demo/
+netlify/
+  functions/shop.mjs
+  lib/shop.mjs
+tests/shop.test.mjs
+vite.config.ts
+netlify.toml
+```
+
+Foto de Unsplash: https://images.unsplash.com/photo-1718466044521-d38654f3ba0a (referencia editorial; respaldo local si no carga). Los frascos de demostración son ilustraciones fotográficas originales generadas, no fotografías del inventario.
