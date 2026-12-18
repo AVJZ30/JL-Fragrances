@@ -1,0 +1,1 @@
+{"name":"jl-fragrances","version":"1.0.0","private":true,"type":"module","scripts":{"test":"node --test","dev":"npx netlify dev"},"dependencies":{"@netlify/blobs":"^10.0.0","sharp":"^0.34.5"},"engines":{"node":">=22"}}

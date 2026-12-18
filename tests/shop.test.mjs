@@ -1,0 +1,23 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { makeHandler } from '../netlify/lib/shop.mjs';
+import sharp from 'sharp';
+const memory=()=>{const m=new Map();return {get:async k=>m.get(k)??null,setJSON:async(k,v)=>m.set(k,structuredClone(v)),set:async(k,v)=>m.set(k,v),delete:async k=>m.delete(k)}};
+test('catalog, authentication, WebP, offer, edit and delete',async()=>{
+const password='my-test-password-123', data=memory(), media=memory(),limiter=memory(),convert=b=>sharp(b).webp().toBuffer(),handler=makeHandler({data,media,limiter,password,convert});
+const call=(action,method='GET',body,token)=>handler(new Request('https://example.test/api?action='+action,{method,body:body instanceof FormData?body:body?JSON.stringify(body):undefined,headers:{...(body&&!(body instanceof FormData)?{'Content-Type':'application/json'}:{}),...(token?{Authorization:'Bearer '+token}:{})}}),{ip:'test'});
+assert.deepEqual(await (await call('catalog')).json(),{products:[]});
+assert.equal((await call('save','POST',new FormData())).status,401);
+assert.equal((await call('login','POST',{password:'wrong'})).status,401);
+const {token}=await (await call('login','POST',{password})).json();
+const input={name:'Prueba',brand:'Marca',category:'Unisex',volume:'100 ml',description:'',priceCents:3500,offerCents:2800};
+const png=await sharp({create:{width:2,height:2,channels:3,background:'red'}}).png().toBuffer();
+const f=new FormData();f.set('product',JSON.stringify(input));f.set('photo',new Blob([png],{type:'image/png'}),'test.png');
+const res=await call('save','POST',f,token);assert.equal(res.status,200);const [{id,imageId}]=(await res.json()).products;
+const image=await call('image&id='+imageId);assert.equal(image.headers.get('content-type'),'image/webp');assert.equal((await sharp(Buffer.from(await image.arrayBuffer())).metadata()).format,'webp');
+const invalid=new FormData();invalid.set('product',JSON.stringify({...input,id,offerCents:4000}));assert.equal((await call('save','POST',invalid,token)).status,400);
+const edit=new FormData();edit.set('product',JSON.stringify({...input,id,offerCents:null}));assert.equal((await call('save','POST',edit,token)).status,200);
+assert.equal((await (await call('catalog')).json()).products[0].offerCents,null);
+assert.equal((await call('delete','POST',{id},token)).status,200);assert.deepEqual((await (await call('catalog')).json()).products,[]);
+assert.equal((await call('image&id='+imageId)).status,404);
+});
