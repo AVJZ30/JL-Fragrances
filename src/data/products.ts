@@ -1,3 +1,4 @@
+import { imageUrl } from '../lib/supabase'
 export const families = ['Floral','Amaderado','Cítrico','Oriental','Fresco'] as const;
 export type Family = typeof families[number];
 export type Gender = 'Mujer'|'Hombre'|'Unisex';
@@ -25,8 +26,8 @@ type ApiProduct={id:string;name:string;brand?:string;category:Gender;line?:Line;
 export function groupProducts(raw:ApiProduct[]):Product[]{
  const groups=new Map<string,Product>();
  for(const p of raw){const key=[p.name,p.brand,p.line,p.category].map(v=>(v||'').trim().toLowerCase()).join('|');const variant={id:p.id,volume:p.volume||'Única',priceCents:p.priceCents,offerCents:p.offerCents??null};const existing=groups.get(key);
- if(existing){if(!existing.variants.some(v=>v.volume===variant.volume))existing.variants.push(variant);else {const unique={...existing,id:p.id,variants:[variant],image:'/.netlify/functions/shop?action=image&id='+encodeURIComponent(p.imageId)};groups.set(key+'|'+p.id,unique);}continue;}
- groups.set(key,{id:p.id,name:p.name,brand:p.brand,category:p.category,line:p.line,family:p.family,description:p.description,top:p.top,heart:p.heart,base:p.base,image:'/.netlify/functions/shop?action=image&id='+encodeURIComponent(p.imageId),variants:[variant]});}
+ if(existing){if(!existing.variants.some(v=>v.volume===variant.volume))existing.variants.push(variant);else {const unique={...existing,id:p.id,variants:[variant],image:imageUrl(p.imageId)};groups.set(key+'|'+p.id,unique);}continue;}
+ groups.set(key,{id:p.id,name:p.name,brand:p.brand,category:p.category,line:p.line,family:p.family,description:p.description,top:p.top,heart:p.heart,base:p.base,image:imageUrl(p.imageId),variants:[variant]});}
  return [...groups.values()].map(p=>({...p,variants:p.variants.sort((a,b)=>(parseInt(a.volume)||0)-(parseInt(b.volume)||0))}));
 }
 export const price=(v:Variant)=>v.offerCents??v.priceCents;
