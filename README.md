@@ -6,12 +6,16 @@ React + Vite + TypeScript, Tailwind CSS, Radix, Lucide y Framer Motion. Catálog
 
 1. Abre [SQL Editor](https://supabase.com/dashboard/project/emxokyleepehhxuwtpqa/sql/new) de **ese proyecto**.
 2. Copia y ejecuta [supabase/setup.sql](supabase/setup.sql). Crea únicamente las tablas `jl_products`, `jl_admins`, el bucket `jl-perfumes`, sus políticas RLS y la publicación Realtime. No borra tablas ni productos existentes.
-3. Ve a **Authentication → Users → Add user**, crea la cuenta con tu correo y una contraseña segura, y confirma el correo. En el editor SQL ejecuta [supabase/authorize-admin.sql](supabase/authorize-admin.sql) después de reemplazar `CORREO_DEL_ADMIN` por el correo de la cuenta. Solo los usuarios de `jl_admins` pueden editar o cargar fotos; no hay registro público en el panel.
+3. Ve a **Authentication → Users → Add user**, crea la cuenta josue@gmail.com con una contraseña segura, y confirma el correo. En el editor SQL ejecuta [supabase/authorize-admin.sql](supabase/authorize-admin.sql) (ya configurado para josue@gmail.com). Solo los usuarios de `jl_admins` pueden editar o cargar fotos; no hay registro público en el panel.
 4. Abre `/admin/` en el sitio y entra con ese correo y contraseña.
 
 La clave publishable ya está configurada en `shared/supabase.mjs`. Nunca coloques una clave secret/service_role en frontend. Los visitantes solo pueden consultar el catálogo público. Los productos e imágenes se guardan en Supabase; el frontend escucha Realtime y verifica cambios cada 15 segundos como respaldo mientras la pestaña está activa.
 
 **Estado de activación:** el proyecto indicado no está autorizado en el conector utilizado durante el desarrollo; ejecuta los SQL como propietario. El código no crea tablas por sí mismo usando la clave pública.
+
+## Limpieza opcional
+
+Si quieres eliminar las tablas anteriores del esquema public, revisa primero [supabase/reset-public-tables.sql](supabase/reset-public-tables.sql). Tiene un interruptor seguro desactivado por defecto. No toca Auth, Storage ni extensiones. Elimina archivos y buckets antiguos desde el panel de Storage, no mediante SQL. Tras limpiar, ejecuta setup.sql y authorize-admin.sql.
 
 ## Publicación en Netlify
 

@@ -70,5 +70,5 @@ end $$;
 commit;
 -- After creating your administrator in Authentication > Users:
 -- insert into public.jl_admins (user_id)
--- select id from auth.users where lower(email)=lower('CORREO_DEL_ADMIN')
+-- select id from auth.users where lower(email)=lower('josue@gmail.com')
 -- on conflict (user_id) do nothing;
