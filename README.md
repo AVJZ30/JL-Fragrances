@@ -36,6 +36,12 @@ npm test
 
 Vite muestra 12 perfumes de demostración; para ver datos reales añade `?live=1`. Para probar el panel completo y la función de imágenes en local, ejecuta `npm run netlify`. La versión publicada muestra solo productos reales; la opción `?demo=1` muestra datos ficticios sin pedidos reales.
 
-La tienda permite productos genéricos de 35/50/100 ml y fragancias de inspiración 1:1, con precios por presentación, familia y notas. El pago y la entrega se confirman por WhatsApp.
+La tienda permite crear categorías propias y registrar presentaciones libres, precios, ofertas y notas olfativas opcionales. El pago y la entrega se confirman por WhatsApp.
 
 Foto editorial: https://images.unsplash.com/photo-1718466044521-d38654f3ba0a; imágenes de demo generadas e ilustrativas, no son fotos del inventario.
+
+## Categorías administrables y asesor Gemini
+
+Si la base ya fue configurada antes de esta actualización, ejecutar [supabase/catalog-categories.sql](supabase/catalog-categories.sql) una sola vez. No borra productos. No se crean categorías predeterminadas: se gestionan desde **/admin/** y se asignan a cada producto. Eliminar una categoría deja sus productos sin categoría. El catálogo y la portada se sincronizan con los cambios de las tablas.
+
+Para activar «Pregúntale a la IA», configura **GEMINI_API_KEY** en Netlify (scope Functions) desde Google AI Studio. Opcionalmente configura **GEMINI_MODEL** (por defecto gemini-3.5-flash-lite). No guardes una clave de Gemini en el frontend ni GitHub. La función `perfume-advisor` consulta el catálogo real y envía las consultas a Google; tiene limitación básica por IP en memoria, no un límite distribuido persistente; revisar cuotas del proyecto antes de habilitarla públicamente. Sin clave, el chat informa que todavía no está habilitado.
